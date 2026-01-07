@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Profile Website</title>
+</head>
+<body>
+<h1 id="name"></h1>
+<p id="role"></p>
+<p id="bio"></p>
+<p id="location"></p>
+
+<h3>❤️ Likes: <span id="likes"></span></h3>
+<button onclick="like()">Like</button>
+
+<h3>💬 Comments</h3>
+<input id="comment">
+<button onclick="send()">Send</button>
+<ul id="comments"></ul>
+
+<script>
+fetch('/api/profile').then(r=>r.json()).then(d=>{
+  name.innerText=d.name;
+  role.innerText=d.role;
+  bio.innerText=d.bio;
+  location.innerText=d.location;
+});
+
+function loadLikes(){
+ fetch('/api/likes').then(r=>r.json()).then(d=>likes.innerText=d.likes);
+}
+loadLikes();
+
+function like(){
+ fetch('/api/likes',{method:'POST'}).then(loadLikes);
+}
+
+function loadComments(){
+ fetch('/api/comments').then(r=>r.json()).then(d=>{
+  comments.innerHTML='';
+  d.forEach(c=>comments.innerHTML+=`<li>${c}</li>`);
+ });
+}
+loadComments();
+
+function send(){
+ fetch('/api/comments',{
+  method:'POST',
+  headers:{'Content-Type':'application/json'},
+  body:JSON.stringify({comment:comment.value})
+ }).then(loadComments);
+}
+</script>
+</body>
+</html>
